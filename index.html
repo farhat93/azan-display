@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Azan Box Display</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=Amiri:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0E2629;--bg2:#0B2023;--line:#21444A;--gold:#E9B949;--sun:#F4D27F;--soft:#F0C866;--text:#EEF2EE;--dim:#9DB8B5}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1024px;height:600px;transform-origin:center;background:var(--bg);color:var(--text);font-family:Inter,sans-serif;overflow:hidden;transition:background 2s}
+#stage.night{background:var(--bg2)}
+.scene{position:absolute;inset:0;opacity:0;transform:translateY(14px);transition:opacity .8s ease,transform .8s ease;pointer-events:none}
+.scene.on{opacity:1;transform:none}
+.dim{color:var(--dim)}.gold{color:var(--gold)}
+.ar{font-family:Amiri,serif;font-weight:700}
+.num{font-family:'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums}
+#glow{position:absolute;inset:0;transition:background 2s}
+@keyframes breathe{0%,100%{text-shadow:0 0 18px rgba(233,185,73,.25)}50%{text-shadow:0 0 46px rgba(233,185,73,.6)}}
+@keyframes halo{0%,100%{r:40;opacity:.5}50%{r:48;opacity:1}}
+@keyframes moon{0%,100%{opacity:.75}50%{opacity:1}}
+#sky{position:absolute;left:0;top:0}
+#arcg{transition:transform 1.6s cubic-bezier(.65,0,.35,1),opacity 1s}
+#sun,#halo{transition:cx 1.6s,cy 1.6s,opacity 1s}
+#halo{animation:halo 4s ease-in-out infinite}
+#moon{animation:moon 5s ease-in-out infinite}
+/* countdown */
+#cd .top{position:absolute;left:52px;right:52px;top:40px;display:flex;justify-content:space-between;font-size:18px}
+#cd .big{position:absolute;left:52px;top:150px;display:flex;flex-direction:column}
+#cd .chip{position:absolute;left:52px;top:430px;display:none;align-items:center;gap:10px;padding:10px 16px;border-radius:14px;background:rgba(233,185,73,.12);color:var(--soft);font-size:18px;font-weight:600}
+#cd .chip i{width:8px;height:8px;border-radius:4px;background:var(--gold);display:block}
+#strip{position:absolute;left:52px;right:52px;bottom:34px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+#strip div{display:flex;flex-direction:column;gap:4px;padding-top:12px;border-top:2px solid var(--line)}
+#strip span:first-child{font-size:15px;color:var(--dim)}#strip span:last-child{font-family:'Space Grotesk',sans-serif;font-size:22px}
+#strip .past{opacity:.5}#strip .next{border-top-color:var(--gold)}#strip .next span{color:var(--gold)!important}
+/* play */
+#play{display:flex;flex-direction:column;align-items:center;text-align:center}
+#pArabic{font-size:160px;line-height:1.25;color:var(--gold);animation:breathe 4s ease-in-out infinite;white-space:nowrap}
+#pArabic.long{font-size:64px;line-height:1.8;color:var(--text);animation:none;margin-top:60px}
+#pArabic.side{display:none}
+#pEng{font-family:'Space Grotesk',sans-serif;font-size:52px;font-weight:600;letter-spacing:-.02em;margin-top:-6px}
+#rec{display:none;position:absolute;left:60px;right:60px;top:110px;align-items:center;gap:56px}
+#rec .ar{font-size:230px;line-height:1;color:var(--gold);min-width:320px;text-align:center}
+#rec .ar.small{font-size:110px;line-height:1.5}
+#foot{position:absolute;left:60px;right:60px;bottom:34px;opacity:0;transition:opacity .8s}
+#foot.on{opacity:1}
+#bar{height:4px;border-radius:2px;background:var(--line);overflow:hidden}#fill{height:4px;background:var(--gold);width:0;transition:width .5s linear}
+#foot .row{display:flex;justify-content:space-between;font-size:17px;margin-top:14px;color:var(--dim)}
+#foot b{color:var(--soft);font-weight:500}
+#err{position:absolute;left:20px;bottom:8px;font-size:11px;color:#55706d}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="glow"></div>
+  <svg id="sky" width="1024" height="600" viewBox="0 0 1024 600" aria-hidden="true">
+    <g id="arcg"><g id="arcpaths">
+      <path d="M72 330 A440 260 0 0 1 952 330" fill="none" stroke="#21444A" stroke-width="3"/>
+      <path id="arc" d="M72 330 A440 260 0 0 1 952 330" fill="none" stroke="#E9B949" stroke-width="3" stroke-linecap="round" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="500"/>
+      <line x1="40" y1="330" x2="984" y2="330" stroke="#21444A" stroke-width="1.5"/></g>
+      <circle id="halo" cx="512" cy="70" r="40" fill="rgba(233,185,73,.22)"/>
+      <circle id="sun" cx="512" cy="70" r="15" fill="#F4D27F"/>
+    </g>
+    <g id="moonw" transform="translate(930 80)" style="opacity:0;transition:opacity 1.2s"><g id="moon">
+      <defs><mask id="mm"><rect x="-40" y="-40" width="80" height="80" fill="#fff"/><circle cx="10" cy="-8" r="19" fill="#000"/></mask></defs>
+      <circle r="22" fill="#F4D27F" mask="url(#mm)"/>
+    </g></g>
+  </svg>
+
+  <!-- countdown -->
+  <div class="scene" id="cd">
+    <div class="top dim"><span id="cdLine"></span><span id="clock" class="num" style="color:var(--text);font-size:22px"></span></div>
+    <div class="big">
+      <span class="dim" style="font-size:16px;letter-spacing:.24em" id="cdLabel">MAGHRIB IN</span>
+      <span class="num" id="cdNum" style="font-size:168px;font-weight:600;line-height:1;letter-spacing:-.04em;margin-top:6px">0:00</span>
+      <div style="display:flex;align-items:baseline;gap:18px;margin-top:10px"><span class="ar gold" id="cdAr" style="font-size:56px;line-height:1"></span><span class="num" id="cdAt" style="font-size:28px"></span></div>
+    </div>
+    <div class="chip" id="cdChip"><i></i><span id="cdChipText"></span></div>
+    <div id="strip"></div>
+  </div>
+
+  <!-- playing -->
+  <div class="scene" id="play">
+    <span class="dim" id="pEyebrow" style="margin-top:62px;font-size:16px;letter-spacing:.3em">AZAN</span>
+    <span class="ar" id="pArabic"></span>
+    <span id="pEng"></span>
+    <span class="dim" id="pSub" style="font-size:20px;margin-top:12px"></span>
+    <div id="rec">
+      <span class="ar" id="rAr"></span>
+      <div style="display:flex;flex-direction:column;gap:10px;text-align:left">
+        <span class="dim" id="rEyebrow" style="font-size:16px;letter-spacing:.3em"></span>
+        <span id="rEng" style="font-family:'Space Grotesk',sans-serif;font-size:84px;font-weight:600;letter-spacing:-.03em;line-height:1"></span>
+        <span class="dim" id="rSub" style="font-size:20px"></span>
+      </div>
+    </div>
+  </div>
+
+  <div id="foot"><div id="bar"><div id="fill"></div></div><div class="row"><span id="fl"></span><span id="fr"></span></div></div>
+  <div id="err"></div>
+</div>
+<audio id="media"></audio>
+<script>
+/* Azan Box Hall Display — custom Cast receiver (design A, teal).
+   The Pi sends everything as text, so this page never needs to reach the Pi except for the audio. */
+const $=id=>document.getElementById(id);
+const NS='urn:x-cast:com.azanbox.display';
+const TZ='Asia/Kuala_Lumpur';
+const SUN={subuh:.04,syuruk:.06,zohor:.5,asar:.72,maghrib:.985,isyak:1};
+let cdTimer=null, cdData=null, progTimer=null;
+
+function fit(){const s=Math.min(innerWidth/1024,innerHeight/600);$('stage').style.transform=`translate(-50%,-50%) scale(${s})`;}
+addEventListener('resize',fit);fit();
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function sky(p,{small=false,night=false,glowAt='50% 110%',glowA=.28}={}){
+  // p = 0..1 along the day arc; night shows the moon instead
+  const th=Math.PI*(1-p),x=512+440*Math.cos(th),y=330-260*Math.sin(th);
+  ['sun','halo'].forEach(id=>{$(id).setAttribute('cx',x);$(id).setAttribute('cy',y);$(id).style.opacity=night?0:1;});
+  $('arc').setAttribute('stroke-dashoffset',1000*(1-p));
+  $('arcg').style.transform=small?'translate(570px,221px) scale(.42)':'none';
+  $('arcg').style.opacity=night?0:1;$('arcpaths').style.opacity=small?1:.5;
+  $('moonw').style.opacity=night?1:0;
+  $('stage').classList.toggle('night',night);
+  $('glow').style.background=`radial-gradient(ellipse at ${glowAt}, rgba(233,185,73,${glowA}), rgba(233,185,73,0) 60%)`;
+}
+function show(id){['cd','play'].forEach(s=>$(s).classList.toggle('on',s===id));}
+function foot(on,l,r){$('foot').classList.toggle('on',!!on);if(l!=null)$('fl').innerHTML=l;if(r!=null)$('fr').innerHTML=r;}
+
+/* ---------- countdown ---------- */
+function countdown(d){
+  cdData=d;clearInterval(cdTimer);stopProgress();
+  $('cdLine').textContent=d.line||'';
+  $('cdLabel').textContent=(d.prayer||'').toUpperCase()+' IN';
+  $('cdAr').textContent=d.arabic||'';$('cdAt').textContent=d.at||'';
+  $('cdChip').style.display=d.chip?'inline-flex':'none';$('cdChipText').textContent=d.chip||'';
+  $('strip').innerHTML=(d.times||[]).map(t=>`<div class="${t.state||''}"><span>${esc(t.name)}</span><span>${esc(t.time)}</span></div>`).join('');
+  const key=(d.prayer||'').toLowerCase();
+  if(key==='isyak'||key==='subuh') sky(.02,{small:true,night:true,glowAt:'10% 0%',glowA:.16});
+  else sky(Math.max(0,(SUN[key]||.5)-.03),{small:true,glowAt:'85% 95%',glowA:.26});
+  foot(false);show('cd');
+  const tick=()=>{
+    const left=Math.max(0,Math.round((d.target-Date.now())/1000));
+    const h=Math.floor(left/3600),m=Math.floor(left%3600/60),s=left%60;
+    $('cdNum').textContent=h?`${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${m}:${String(s).padStart(2,'0')}`;
+    $('clock').textContent=new Date().toLocaleTimeString('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'});
+  };
+  tick();cdTimer=setInterval(tick,1000);
+}
+
+/* ---------- playing ---------- */
+function playing(d){
+  clearInterval(cdTimer);
+  const kind=d.kind||'azan', key=(d.prayer||'').toLowerCase();
+  const isRec=kind==='recitation', isDoa=kind==='doa';
+  $('pEyebrow').style.display=isRec?'none':'';
+  $('pEng').style.display=isRec?'none':'';$('pSub').style.display=isRec?'none':'';
+  $('rec').style.display=isRec?'flex':'none';
+  $('pEyebrow').textContent=isDoa?'AFTER THE AZAN':'AZAN';
+  const a=$('pArabic');a.textContent=isRec?'':(d.arabic||'');a.className='ar'+(isDoa?' long':'')+(isRec?' side':'');
+  $('pEng').textContent=d.title||'';$('pSub').textContent=d.line||'';
+  if(isRec){
+    $('rAr').textContent=d.arabic||'';$('rAr').className='ar'+((d.arabic||'').length>4?' small':'');
+    $('rEyebrow').textContent=(d.eyebrow||'').toUpperCase();$('rEng').textContent=d.title||'';$('rSub').textContent=d.line||'';
+  }
+  const night=isDoa||isRec?(key==='maghrib'||key==='isyak'||key==='subuh'||!key):key==='isyak';
+  if(night) sky(1,{night:true,glowAt:'10% 0%',glowA:.16});
+  else sky(SUN[key]??.5,{glowAt:'50% 105%',glowA:.32});
+  foot(true,esc(d.left||''),d.right?esc(d.right).replace(/\*(.+?)\*/g,'<b>$1</b>'):'');
+  show('play');startProgress();
+}
+function idle(){stopProgress();show(null);foot(false);}
+
+/* ---------- progress from the audio element ---------- */
+function startProgress(){stopProgress();progTimer=setInterval(()=>{const m=$('media');if(m.duration>0)$('fill').style.width=(100*m.currentTime/m.duration)+'%';},500);$('fill').style.width='0';}
+function stopProgress(){clearInterval(progTimer);}
+
+/* ---------- message handling ---------- */
+function handle(msg){
+  if(!msg||typeof msg!=='object')return;
+  if(msg.type==='countdown')countdown(msg);
+  else if(msg.type==='playing')playing(msg);
+  else if(msg.type==='idle')idle();
+}
+
+/* ---------- demo mode for a normal browser: ?demo=countdown|azan|doa|yasin ---------- */
+const demo=new URLSearchParams(location.search).get('demo');
+const DEMO_TIMES=[{name:'Subuh',time:'5:59 AM',state:'past'},{name:'Zohor',time:'1:12 PM',state:'past'},{name:'Asar',time:'4:35 PM',state:'past'},{name:'Maghrib',time:'7:09 PM',state:'next'},{name:'Isyak',time:'8:24 PM'}];
+const LINE='7:09 PM · Thursday 17 December · 7 Rejab 1448 · Cyberjaya';
+const DEMOS={
+  countdown:{type:'countdown',prayer:'Maghrib',arabic:'المغرب',at:'7:09 PM',target:Date.now()+582000,line:'Cyberjaya · Thursday 17 December · 7 Rejab 1448',chip:'Ayatul Kursi at 7:04 PM, then Azan · Doa · Surah Yasin',times:DEMO_TIMES},
+  azan:{type:'playing',kind:'azan',prayer:'Maghrib',arabic:'المغرب',title:'Maghrib',line:LINE,left:'Hall Display · Hall speaker',right:'Up next: *Doa after azan* → *Surah Yasin*'},
+  doa:{type:'playing',kind:'doa',prayer:'Maghrib',arabic:'اللّٰهُمَّ رَبَّ هٰذِهِ الدَّعْوَةِ التَّامَّةِ',title:'Doa after azan',line:LINE,left:'Azan Maghrib done',right:'Up next: *Surah Yasin*'},
+  yasin:{type:'playing',kind:'recitation',prayer:'Maghrib',arabic:'يس',eyebrow:'Surah',title:'Yasin',line:'Thursday 17 December · 7 Rejab 1448',left:'Done: Azan Maghrib 7:09 PM · Doa after azan',right:'Isyak at *8:24 PM*'},
+  kursi:{type:'playing',kind:'recitation',prayer:'Maghrib',arabic:'آية الكرسي',eyebrow:'Before Maghrib',title:'Ayatul Kursi',line:'7:04 PM · Thursday 17 December · 7 Rejab 1448',left:'Every other day',right:'Azan Maghrib at *7:09 PM*'}
+};
+if(demo){handle(DEMOS[demo]||DEMOS.azan);}
+else{
+  const s=document.createElement('script');
+  s.src='https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js';
+  s.onload=startCast;s.onerror=()=>{$('err').textContent='Cast framework not available';};
+  document.head.appendChild(s);
+}
+function startCast(){
+  const ctx=cast.framework.CastReceiverContext.getInstance();
+  const pm=ctx.getPlayerManager();
+  pm.setMediaElement($('media'));
+  ctx.addCustomMessageListener(NS,e=>handle(e.data));
+  pm.setMessageInterceptor(cast.framework.messages.MessageType.LOAD,req=>{
+    const cd=req.media&&req.media.customData;
+    if(cd&&cd.display)handle(Object.assign({type:'playing'},cd.display));
+    return req;
+  });
+  pm.addEventListener(cast.framework.events.EventType.ENDED,()=>{$('fill').style.width='100%';});
+  pm.addEventListener(cast.framework.events.EventType.ERROR,e=>{$('err').textContent='Playback error '+(e.detailedErrorCode||'');});
+  const opts=new cast.framework.CastReceiverOptions();
+  opts.disableIdleTimeout=true;          // keep the countdown on screen without audio
+  opts.customNamespaces={[NS]:cast.framework.system.MessageType.JSON};
+  opts.skipPlayersLoad=true;              // audio only, no video players needed
+  ctx.start(opts);
+}
+</script>
+</body>
+</html>
