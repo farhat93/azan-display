@@ -108,7 +108,9 @@ const $=id=>document.getElementById(id);
 const NS='urn:x-cast:com.azanbox.display';
 const TZ='Asia/Kuala_Lumpur';
 const SUN={subuh:.04,syuruk:.06,zohor:.5,asar:.72,maghrib:.985,isyak:1};
-let cdTimer=null, cdData=null, progTimer=null;
+let cdTimer=null, cdData=null, progTimer=null, closeTimer=null, castCtx=null;
+/* Safety: give the screen back if the Pi goes quiet (e.g. it restarted mid-way). */
+function closeIn(ms){clearTimeout(closeTimer);closeTimer=ms?setTimeout(()=>{if(castCtx)castCtx.stop();},ms):null;}
 
 function fit(){const s=Math.min(innerWidth/1024,innerHeight/600);$('stage').style.transform=`translate(-50%,-50%) scale(${s})`;}
 addEventListener('resize',fit);fit();
@@ -140,6 +142,7 @@ function countdown(d){
   if(key==='isyak'||key==='subuh') sky(.02,{small:true,night:true,glowAt:'10% 0%',glowA:.16});
   else sky(Math.max(0,(SUN[key]||.5)-.03),{small:true,glowAt:'85% 95%',glowA:.26});
   foot(false);show('cd');
+  closeIn(Math.max(0,d.target-Date.now())+3*60000);   // nothing came after the countdown: close 3 min later
   const tick=()=>{
     const left=Math.max(0,Math.round((d.target-Date.now())/1000));
     const h=Math.floor(left/3600),m=Math.floor(left%3600/60),s=left%60;
@@ -151,7 +154,7 @@ function countdown(d){
 
 /* ---------- playing ---------- */
 function playing(d){
-  clearInterval(cdTimer);
+  clearInterval(cdTimer);closeIn(0);
   const kind=d.kind||'azan', key=(d.prayer||'').toLowerCase();
   const isRec=kind==='recitation', isDoa=kind==='doa';
   $('pEyebrow').style.display=isRec?'none':'';
@@ -203,7 +206,7 @@ else{
   document.head.appendChild(s);
 }
 function startCast(){
-  const ctx=cast.framework.CastReceiverContext.getInstance();
+  const ctx=cast.framework.CastReceiverContext.getInstance();castCtx=ctx;
   const pm=ctx.getPlayerManager();
   pm.setMediaElement($('media'));
   ctx.addCustomMessageListener(NS,e=>handle(e.data));
@@ -212,7 +215,7 @@ function startCast(){
     if(cd&&cd.display)handle(Object.assign({type:'playing'},cd.display));
     return req;
   });
-  pm.addEventListener(cast.framework.events.EventType.ENDED,()=>{$('fill').style.width='100%';});
+  pm.addEventListener(cast.framework.events.EventType.ENDED,()=>{$('fill').style.width='100%';closeIn(15*60000);});
   pm.addEventListener(cast.framework.events.EventType.ERROR,e=>{$('err').textContent='Playback error '+(e.detailedErrorCode||'');});
   const opts=new cast.framework.CastReceiverOptions();
   opts.disableIdleTimeout=true;          // keep the countdown on screen without audio
