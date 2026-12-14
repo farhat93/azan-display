@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Azan Box Display</title>
+<script src="//www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=Amiri:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -199,12 +200,8 @@ const DEMOS={
   kursi:{type:'playing',kind:'recitation',prayer:'Maghrib',arabic:'آية الكرسي',eyebrow:'Before Maghrib',title:'Ayatul Kursi',line:'7:04 PM · Thursday 17 December · 7 Rejab 1448',left:'Every other day',right:'Azan Maghrib at *7:09 PM*'}
 };
 if(demo){handle(DEMOS[demo]||DEMOS.azan);}
-else{
-  const s=document.createElement('script');
-  s.src='https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js';
-  s.onload=startCast;s.onerror=()=>{$('err').textContent='Cast framework not available';};
-  document.head.appendChild(s);
-}
+else if(window.cast&&cast.framework){startCast();}
+else{$('err').textContent='Cast framework not available';}
 function startCast(){
   const ctx=cast.framework.CastReceiverContext.getInstance();castCtx=ctx;
   const pm=ctx.getPlayerManager();
