@@ -143,7 +143,7 @@ function countdown(d){
   if(key==='isyak'||key==='subuh') sky(.02,{small:true,night:true,glowAt:'10% 0%',glowA:.16});
   else sky(Math.max(0,(SUN[key]||.5)-.03),{small:true,glowAt:'85% 95%',glowA:.26});
   foot(false);show('cd');
-  closeIn(Math.max(0,d.target-Date.now())+3*60000);   // nothing came after the countdown: close 3 min later
+  closeIn(Math.max(0,d.target-Date.now())+(d.closeAfter!=null?d.closeAfter:180000));   // nothing came after the countdown: close (test: seconds, real: 3 min)
   const tick=()=>{
     const left=Math.max(0,Math.round((d.target-Date.now())/1000));
     const h=Math.floor(left/3600),m=Math.floor(left%3600/60),s=left%60;
