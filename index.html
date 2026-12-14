@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=Amiri:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0E2629;--bg2:#0B2023;--line:#21444A;--gold:#E9B949;--sun:#F4D27F;--soft:#F0C866;--text:#EEF2EE;--dim:#9DB8B5}
+:root{--bg:#0E2629;--bg2:#0B2023;--line:#21444A;--arc:#21444A;--gold:#E9B949;--sun:#F4D27F;--soft:#F0C866;--text:#EEF2EE;--dim:#9DB8B5}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
 #stage{position:absolute;left:50%;top:50%;width:1024px;height:600px;transform-origin:center;background:var(--bg);color:var(--text);font-family:Inter,sans-serif;overflow:hidden;transition:background 2s}
@@ -19,6 +19,8 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 .ar{font-family:Amiri,serif;font-weight:700}
 .num{font-family:'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums}
 #glow{position:absolute;inset:0;transition:background 2s}
+#nowClock{position:absolute;left:60px;top:30px;font-size:40px;font-weight:600;letter-spacing:-.01em;color:var(--text);opacity:0;transition:opacity .8s;z-index:2}
+#nowClock.on{opacity:.92}
 @keyframes breathe{0%,100%{text-shadow:0 0 18px rgba(233,185,73,.25)}50%{text-shadow:0 0 46px rgba(233,185,73,.6)}}
 @keyframes halo{0%,100%{r:40;opacity:.5}50%{r:48;opacity:1}}
 @keyframes moon{0%,100%{opacity:.75}50%{opacity:1}}
@@ -56,11 +58,12 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 <body>
 <div id="stage">
   <div id="glow"></div>
+  <div id="nowClock" class="num"></div>
   <svg id="sky" width="1024" height="600" viewBox="0 0 1024 600" aria-hidden="true">
     <g id="arcg"><g id="arcpaths">
-      <path d="M72 330 A440 260 0 0 1 952 330" fill="none" stroke="#21444A" stroke-width="3"/>
+      <path d="M72 330 A440 260 0 0 1 952 330" fill="none" style="stroke:var(--arc)" stroke-width="3"/>
       <path id="arc" d="M72 330 A440 260 0 0 1 952 330" fill="none" stroke="#E9B949" stroke-width="3" stroke-linecap="round" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="500"/>
-      <line x1="40" y1="330" x2="984" y2="330" stroke="#21444A" stroke-width="1.5"/></g>
+      <line x1="40" y1="330" x2="984" y2="330" style="stroke:var(--arc)" stroke-width="1.5"/></g>
       <circle id="halo" cx="512" cy="70" r="40" fill="rgba(233,185,73,.22)"/>
       <circle id="sun" cx="512" cy="70" r="15" fill="#F4D27F"/>
     </g>
@@ -72,7 +75,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 
   <!-- countdown -->
   <div class="scene" id="cd">
-    <div class="top dim"><span id="cdLine"></span><span id="clock" class="num" style="color:var(--text);font-size:22px"></span></div>
+    <div class="top dim"><span id="cdLine"></span><span id="clock" class="num" style="color:var(--text);font-size:32px;font-weight:600"></span></div>
     <div class="big">
       <span class="dim" style="font-size:16px;letter-spacing:.24em" id="cdLabel">MAGHRIB IN</span>
       <span class="num" id="cdNum" style="font-size:168px;font-weight:600;line-height:1;letter-spacing:-.04em;margin-top:6px">0:00</span>
@@ -93,7 +96,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
       <div style="display:flex;flex-direction:column;gap:10px;text-align:left">
         <span class="dim" id="rEyebrow" style="font-size:16px;letter-spacing:.3em"></span>
         <span id="rEng" style="font-family:'Space Grotesk',sans-serif;font-size:84px;font-weight:600;letter-spacing:-.03em;line-height:1"></span>
-        <span class="dim" id="rSub" style="font-size:20px"></span>
+        <span class="dim" id="rSub" style="font-size:18px;white-space:nowrap"></span>
       </div>
     </div>
   </div>
@@ -102,17 +105,26 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
   <div id="err"></div>
 </div>
 <audio id="media"></audio>
+<audio id="own" preload="auto"></audio>
 <script>
 /* Azan Box Hall Display — custom Cast receiver (design A, teal).
    The Pi sends everything as text, so this page never needs to reach the Pi except for the audio. */
 const $=id=>document.getElementById(id);
 const NS='urn:x-cast:com.azanbox.display';
 const TZ='Asia/Kuala_Lumpur';
-const SUN={subuh:.04,syuruk:.06,zohor:.5,asar:.72,maghrib:.985,isyak:1};
+const SUN={subuh:.04,syuruk:.06,zohor:.66,asar:.72,maghrib:.985,isyak:1};
 let cdTimer=null, cdData=null, progTimer=null, closeTimer=null, castCtx=null;
 /* Safety: give the screen back if the Pi goes quiet (e.g. it restarted mid-way). */
 function closeIn(ms){clearTimeout(closeTimer);closeTimer=ms?setTimeout(()=>{if(castCtx)castCtx.stop();},ms):null;}
 
+/* Colour themes: deep (original), teal (brighter), bright (brightest) */
+const THEMES={deep:{bg:'#0E2629',bg2:'#0B2023',line:'#21444A',arc:'#21444A',dim:'#9DB8B5'},
+  teal:{bg:'#11434A',bg2:'#0D363C',line:'#2A5F66',arc:'#2E666D',dim:'#A8C9C5'},
+  bright:{bg:'#155B5F',bg2:'#114A4E',line:'#327777',arc:'#3A8080',dim:'#B6D6D1'}};
+const THEME=new URLSearchParams(location.search).get('theme')||'teal';
+(function(t){const r=document.documentElement.style;Object.entries(THEMES[t]||THEMES.teal).forEach(([k,v])=>r.setProperty('--'+k,v));})(THEME);
+/* Current time on every screen while something plays */
+setInterval(()=>{$('nowClock').textContent=new Date().toLocaleTimeString('en-US',{timeZone:'Asia/Kuala_Lumpur',hour:'numeric',minute:'2-digit'});},1000);
 function fit(){const s=Math.min(innerWidth/1024,innerHeight/600);$('stage').style.transform=`translate(-50%,-50%) scale(${s})`;}
 addEventListener('resize',fit);fit();
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -128,7 +140,7 @@ function sky(p,{small=false,night=false,glowAt='50% 110%',glowA=.28}={}){
   $('stage').classList.toggle('night',night);
   $('glow').style.background=`radial-gradient(ellipse at ${glowAt}, rgba(233,185,73,${glowA}), rgba(233,185,73,0) 60%)`;
 }
-function show(id){['cd','play'].forEach(s=>$(s).classList.toggle('on',s===id));}
+function show(id){['cd','play'].forEach(s=>$(s).classList.toggle('on',s===id));$('nowClock').classList.toggle('on',id==='play');$('nowClock').textContent=new Date().toLocaleTimeString('en-US',{timeZone:'Asia/Kuala_Lumpur',hour:'numeric',minute:'2-digit'});}
 function foot(on,l,r){$('foot').classList.toggle('on',!!on);if(l!=null)$('fl').innerHTML=l;if(r!=null)$('fr').innerHTML=r;}
 
 /* ---------- countdown ---------- */
@@ -172,18 +184,34 @@ function playing(d){
   if(night) sky(1,{night:true,glowAt:'10% 0%',glowA:.16});
   else sky(SUN[key]??.5,{glowAt:'50% 105%',glowA:.32});
   foot(true,esc(d.left||''),d.right?esc(d.right).replace(/\*(.+?)\*/g,'<b>$1</b>'):'');
-  show('play');startProgress();
+  show('play');startProgress(d._el);
 }
 function idle(){stopProgress();show(null);foot(false);}
 
 /* ---------- progress from the audio element ---------- */
-function startProgress(){stopProgress();progTimer=setInterval(()=>{const m=$('media');if(m.duration>0)$('fill').style.width=(100*m.currentTime/m.duration)+'%';},500);$('fill').style.width='0';}
+let progEl='media';
+function startProgress(el){progEl=el||'media';stopProgress();progTimer=setInterval(()=>{const m=$(progEl);if(m.duration>0)$('fill').style.width=(100*m.currentTime/m.duration)+'%';},500);$('fill').style.width='0';}
 function stopProgress(){clearInterval(progTimer);}
 
 /* ---------- message handling ---------- */
+/* The Pi sends {type:'play', id, url, display}: this page plays the audio itself, so Google's
+   player view never covers the design, and reports playing / progress / ended / error back. */
+let reply=()=>{}, curId=null, beat=null;
+const own=$('own');
+function report(type,extra){if(curId)reply(Object.assign({type:type,id:curId},extra||{}));}
+own.addEventListener('playing',()=>{report('playing');clearInterval(beat);beat=setInterval(()=>report('progress',{pos:own.currentTime,dur:own.duration||0}),2000);});
+own.addEventListener('ended',()=>{clearInterval(beat);$('fill').style.width='100%';report('ended');curId=null;closeIn(15*60000);});
+own.addEventListener('error',()=>{clearInterval(beat);report('error',{code:own.error?own.error.code:0});curId=null;});
+function playOwn(msg){
+  clearInterval(beat);curId=msg.id;
+  playing(Object.assign({},msg.display||{},{_el:'own'}));
+  own.src=msg.url;own.currentTime=0;
+  const p=own.play();if(p&&p.catch)p.catch(e=>{report('error',{code:String(e&&e.name||e)});curId=null;});
+}
 function handle(msg){
   if(!msg||typeof msg!=='object')return;
-  if(msg.type==='countdown')countdown(msg);
+  if(msg.type==='play')playOwn(msg);
+  else if(msg.type==='countdown'){own.pause();clearInterval(beat);curId=null;countdown(msg);}
   else if(msg.type==='playing')playing(msg);
   else if(msg.type==='idle')idle();
 }
@@ -206,6 +234,7 @@ function startCast(){
   const ctx=cast.framework.CastReceiverContext.getInstance();castCtx=ctx;
   const pm=ctx.getPlayerManager();
   pm.setMediaElement($('media'));
+  reply=data=>{try{ctx.sendCustomMessage(NS,undefined,data);}catch(e){}};
   ctx.addCustomMessageListener(NS,e=>handle(e.data));
   pm.setMessageInterceptor(cast.framework.messages.MessageType.LOAD,req=>{
     const cd=req.media&&req.media.customData;
