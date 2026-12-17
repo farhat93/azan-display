@@ -61,24 +61,24 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes twinkle{0%,100%{opacity:.25}50%{opacity:.8}}
 .star{animation:twinkle 4s ease-in-out infinite}
-#lcol{position:absolute;left:50px;top:84px;width:290px}
+#lcol{position:absolute;left:50px;top:84px;width:255px}
 #lClock{font-family:'Space Grotesk',sans-serif;font-size:72px;font-weight:600;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 #lClock small{font-size:28px;color:var(--dim);font-weight:500;margin-left:6px;letter-spacing:0}
-#lDate{font-size:23px;margin-top:16px}#lHijri{font-size:23px;margin-top:6px;color:var(--gold)}
-#lRule{width:200px;height:2px;background:var(--line);margin:20px 0 16px}
+#lDate{font-size:23px;margin-top:12px}#lHijri{font-size:23px;margin-top:6px;color:var(--gold)}
+#lRule{width:200px;height:2px;background:var(--line);margin:16px 0 12px}
 #lLab{font-size:18px;color:var(--dim)}#lVal{font-size:25px;font-weight:600;margin-top:6px;line-height:1.3}
-#lThen{font-size:17px;color:var(--dim);margin-top:12px;line-height:1.35}
+#lThen{font-size:16px;color:var(--dim);margin-top:10px;line-height:1.35}
 .cblk{position:absolute;left:0;right:0;text-align:center;transition:opacity .8s}
-#cTitle{top:192px;font-family:'Space Grotesk',sans-serif;font-size:48px;font-weight:700;white-space:nowrap}
-#cTitle .ar{color:var(--gold);font-size:52px}
-#cNum{top:250px;font-family:'Space Grotesk',sans-serif;font-size:148px;font-weight:700;line-height:1;color:#FFF8E6;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
-#cNum.hrs{font-size:100px;top:270px}
-#aEye{top:178px;font-size:17px;letter-spacing:.4em;color:var(--dim)}
-#aAr{top:168px;font-size:130px;line-height:1.5;color:var(--gold);animation:breathe 4s ease-in-out infinite;white-space:nowrap}
-#aEng{top:360px;font-family:'Space Grotesk',sans-serif;font-size:42px;font-weight:700;white-space:nowrap}
-#hStrip{position:absolute;left:40px;right:40px;top:466px;display:grid;grid-template-columns:repeat(5,1fr);text-align:center}
+#cTitle{top:112px;font-family:'Space Grotesk',sans-serif;font-size:54px;font-weight:700;white-space:nowrap}
+#cTitle .ar{color:var(--gold);font-size:58px}
+#cNum{top:186px;font-family:'Space Grotesk',sans-serif;font-size:176px;font-weight:700;line-height:1;color:#FFF8E6;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+#cNum.hrs{font-size:110px;top:210px}
+#aEye{top:112px;font-size:17px;letter-spacing:.4em;color:var(--dim)}
+#aAr{top:122px;font-size:160px;line-height:1.5;color:var(--gold);animation:breathe 4s ease-in-out infinite;white-space:nowrap}
+#aEng{top:334px;font-family:'Space Grotesk',sans-serif;font-size:42px;font-weight:700;white-space:nowrap}
+#hStrip{position:absolute;left:40px;right:40px;top:452px;display:grid;grid-template-columns:repeat(5,1fr);text-align:center}
 #hStrip div{display:flex;flex-direction:column;gap:4px}
-#hStrip span:first-child{font-size:21px}#hStrip span:last-child{font-family:'Space Grotesk',sans-serif;font-size:31px;font-weight:700}
+#hStrip span:first-child{font-size:22px}#hStrip span:last-child{font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:700}
 #hStrip .past{opacity:.5}#hStrip .next{color:var(--gold)}
 #err{position:absolute;left:20px;bottom:8px;font-size:11px;color:#55706d}
 </style>
@@ -111,15 +111,15 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
         <radialGradient id="dDisc" cx=".38" cy=".34" r=".75"><stop offset="0" stop-color="#FFE08A"/><stop offset=".55" stop-color="#FDBE4F"/><stop offset="1" stop-color="#F29A2E"/></radialGradient>
         <linearGradient id="dRay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD978"/><stop offset="1" stop-color="#F6A73A"/></linearGradient>
         <radialGradient id="dGlow"><stop offset="0" stop-color="#FDBE4F" stop-opacity=".45"/><stop offset="1" stop-color="#FDBE4F" stop-opacity="0"/></radialGradient>
-        <radialGradient id="dDawn" gradientUnits="userSpaceOnUse" cx="170" cy="420" r="520"><stop offset="0" stop-color="#F2A065" stop-opacity=".55"/><stop offset=".5" stop-color="#C9707A" stop-opacity=".18"/><stop offset="1" stop-color="#C9707A" stop-opacity="0"/></radialGradient>
-        <clipPath id="dClip"><rect width="1024" height="420"/></clipPath>
+        <radialGradient id="dDawn" gradientUnits="userSpaceOnUse" cx="170" cy="410" r="520"><stop offset="0" stop-color="#F2A065" stop-opacity=".55"/><stop offset=".5" stop-color="#C9707A" stop-opacity=".18"/><stop offset="1" stop-color="#C9707A" stop-opacity="0"/></radialGradient>
+        <clipPath id="dClip"><rect width="1024" height="410"/></clipPath>
         <mask id="dMoonM"><rect x="-60" y="-60" width="120" height="120" fill="#fff"/><circle cx="15" cy="-12" r="30" fill="#000"/></mask>
       </defs>
       <rect width="1024" height="600" fill="url(#dSky)"/>
       <rect width="1024" height="600" fill="url(#dWarm)"/>
       <g id="dStars"></g>
-      <rect id="dDawnE" width="1024" height="420" fill="url(#dDawn)" opacity="0"/>
-      <path d="M112 420 A400 300 0 0 1 912 420" fill="none" stroke="url(#dArcG)" stroke-width="3" stroke-dasharray="3 12" stroke-linecap="round"/>
+      <rect id="dDawnE" width="1024" height="410" fill="url(#dDawn)" opacity="0"/>
+      <path d="M112 410 A400 370 0 0 1 912 410" fill="none" stroke="url(#dArcG)" stroke-width="3" stroke-dasharray="3 12" stroke-linecap="round"/>
       <g clip-path="url(#dClip)"><g id="sunG" transform="translate(860 380)"><g id="sunS">
         <circle r="146" fill="url(#dGlow)"/>
         <g id="rays"></g>
@@ -127,8 +127,8 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
         <ellipse cx="-16" cy="-20" rx="20" ry="11" fill="#fff" opacity=".22"/>
       </g></g></g>
       <g id="dMoon" transform="translate(880 118)" opacity="0"><circle r="70" fill="url(#dGlow)" opacity=".5"/><circle r="34" fill="#F4D27F" mask="url(#dMoonM)"/></g>
-      <line x1="0" y1="420" x2="1024" y2="420" stroke="#A8C9C5" stroke-width="2" opacity=".55"/>
-      <line id="hzFill" x1="0" y1="420" x2="0" y2="420" stroke="#E9B949" stroke-width="3" opacity=".9"/>
+      <line x1="0" y1="410" x2="1024" y2="410" stroke="#A8C9C5" stroke-width="2" opacity=".55"/>
+      <line id="hzFill" x1="0" y1="410" x2="0" y2="410" stroke="#E9B949" stroke-width="3" opacity=".9"/>
       <g id="dRefl"></g>
     </svg>
     <div id="lcol">
@@ -215,7 +215,7 @@ function show(id){['cd','play','dusk'].forEach(s=>$(s).classList.toggle('on',s==
 function foot(on,l,r){$('foot').classList.toggle('on',!!on);if(l!=null)$('fl').innerHTML=l;if(r!=null)$('fr').innerHTML=r;}
 
 /* ---------- sunset design (A): shared by the countdown and the azan ---------- */
-const HZ=420,CX=512,RX=400,RY=300;
+const HZ=410,CX=512,RX=400,RY=370;
 (function(){let r='';for(let i=0;i<12;i++)r+=`<rect x="-6" y="-98" width="12" height="26" rx="6" fill="url(#dRay)" transform="rotate(${i*30})"/>`;$('rays').innerHTML=r;
  const st=[[420,60],[300,40],[700,70],[960,200],[620,110],[780,40],[880,300],[540,30],[990,90],[420,130]];
  $('dStars').innerHTML=st.map((p,i)=>`<circle class="star" cx="${p[0]}" cy="${p[1]}" r="${i%3?1.6:2.2}" fill="#EEF2EE" style="animation-delay:${i*.4}s"/>`).join('');})();
